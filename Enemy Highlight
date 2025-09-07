@@ -1,0 +1,677 @@
+-- Enemy Marker GUI Script for Arceus X Neo
+-- Enhanced Mid-2000s Style with 3D Effects v2.2
+-- Clean Head/Body ESP Switch System
+
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+local localPlayer = Players.LocalPlayer
+local playerGui = localPlayer:WaitForChild("PlayerGui")
+
+-- Variables
+local espMode = "OFF" -- "OFF", "HEAD", "BODY"
+local markers = {}
+local gameMode = "Unknown"
+local connection
+local isMinimized = false
+
+-- Create Main GUI
+local screenGui = Instance.new("ScreenGui")
+screenGui.Name = "EnemyMarkerGUI"
+screenGui.ResetOnSpawn = false
+screenGui.Parent = playerGui
+
+-- Main Frame with Enhanced 3D Effect
+local mainFrame = Instance.new("Frame")
+mainFrame.Name = "MainFrame"
+mainFrame.Size = UDim2.new(0, 340, 0, 250)
+mainFrame.Position = UDim2.new(0, 50, 0, 50)
+mainFrame.BackgroundColor3 = Color3.fromRGB(45, 45, 45)
+mainFrame.BorderSizePixel = 0
+mainFrame.Active = true
+mainFrame.Draggable = true
+mainFrame.Parent = screenGui
+
+-- Enhanced 3D Frame Effects with gradient
+local gradient = Instance.new("UIGradient")
+gradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(55, 55, 55)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(35, 35, 35))
+}
+gradient.Rotation = 45
+gradient.Parent = mainFrame
+
+-- Multiple border layers for enhanced 3D effect
+local outerTopBorder = Instance.new("Frame")
+outerTopBorder.Size = UDim2.new(1, 0, 0, 2)
+outerTopBorder.Position = UDim2.new(0, 0, 0, 0)
+outerTopBorder.BackgroundColor3 = Color3.fromRGB(240, 240, 240)
+outerTopBorder.BorderSizePixel = 0
+outerTopBorder.Parent = mainFrame
+
+local innerTopBorder = Instance.new("Frame")
+innerTopBorder.Size = UDim2.new(1, 0, 0, 1)
+innerTopBorder.Position = UDim2.new(0, 0, 0, 2)
+innerTopBorder.BackgroundColor3 = Color3.fromRGB(180, 180, 180)
+innerTopBorder.BorderSizePixel = 0
+innerTopBorder.Parent = mainFrame
+
+local outerLeftBorder = Instance.new("Frame")
+outerLeftBorder.Size = UDim2.new(0, 2, 1, 0)
+outerLeftBorder.Position = UDim2.new(0, 0, 0, 0)
+outerLeftBorder.BackgroundColor3 = Color3.fromRGB(240, 240, 240)
+outerLeftBorder.BorderSizePixel = 0
+outerLeftBorder.Parent = mainFrame
+
+local innerLeftBorder = Instance.new("Frame")
+innerLeftBorder.Size = UDim2.new(0, 1, 1, 0)
+innerLeftBorder.Position = UDim2.new(0, 2, 0, 0)
+innerLeftBorder.BackgroundColor3 = Color3.fromRGB(180, 180, 180)
+innerLeftBorder.BorderSizePixel = 0
+innerLeftBorder.Parent = mainFrame
+
+local outerBottomBorder = Instance.new("Frame")
+outerBottomBorder.Size = UDim2.new(1, 0, 0, 2)
+outerBottomBorder.Position = UDim2.new(0, 0, 1, -2)
+outerBottomBorder.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+outerBottomBorder.BorderSizePixel = 0
+outerBottomBorder.Parent = mainFrame
+
+local innerBottomBorder = Instance.new("Frame")
+innerBottomBorder.Size = UDim2.new(1, 0, 0, 1)
+innerBottomBorder.Position = UDim2.new(0, 0, 1, -4)
+innerBottomBorder.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+innerBottomBorder.BorderSizePixel = 0
+innerBottomBorder.Parent = mainFrame
+
+local outerRightBorder = Instance.new("Frame")
+outerRightBorder.Size = UDim2.new(0, 2, 1, 0)
+outerRightBorder.Position = UDim2.new(1, -2, 0, 0)
+outerRightBorder.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+outerRightBorder.BorderSizePixel = 0
+outerRightBorder.Parent = mainFrame
+
+local innerRightBorder = Instance.new("Frame")
+innerRightBorder.Size = UDim2.new(0, 1, 1, 0)
+innerRightBorder.Position = UDim2.new(1, -4, 0, 0)
+innerRightBorder.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+innerRightBorder.BorderSizePixel = 0
+innerRightBorder.Parent = mainFrame
+
+-- Title Bar
+local titleBar = Instance.new("Frame")
+titleBar.Size = UDim2.new(1, -6, 0, 35)
+titleBar.Position = UDim2.new(0, 3, 0, 3)
+titleBar.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+titleBar.BorderSizePixel = 0
+titleBar.Parent = mainFrame
+
+local titleGradient = Instance.new("UIGradient")
+titleGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(40, 40, 40)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(20, 20, 20))
+}
+titleGradient.Rotation = 90
+titleGradient.Parent = titleBar
+
+-- Title Label with glow effect
+local titleLabel = Instance.new("TextLabel")
+titleLabel.Name = "TitleLabel"
+titleLabel.Size = UDim2.new(1, -80, 1, 0)
+titleLabel.Position = UDim2.new(0, 10, 0, 0)
+titleLabel.BackgroundTransparency = 1
+titleLabel.Text = "◆ ENEMY MARKER v2.2 ◆"
+titleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+titleLabel.TextSize = 16
+titleLabel.TextStrokeTransparency = 0
+titleLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+titleLabel.Font = Enum.Font.SourceSansBold
+titleLabel.Parent = titleBar
+
+-- Minimize Button
+local minimizeButton = Instance.new("TextButton")
+minimizeButton.Name = "MinimizeButton"
+minimizeButton.Size = UDim2.new(0, 25, 0, 25)
+minimizeButton.Position = UDim2.new(1, -60, 0, 5)
+minimizeButton.BackgroundColor3 = Color3.fromRGB(100, 100, 100)
+minimizeButton.BorderSizePixel = 0
+minimizeButton.Text = "─"
+minimizeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+minimizeButton.TextSize = 18
+minimizeButton.Font = Enum.Font.SourceSansBold
+minimizeButton.Parent = titleBar
+
+-- Close Button
+local closeButton = Instance.new("TextButton")
+closeButton.Name = "CloseButton"
+closeButton.Size = UDim2.new(0, 25, 0, 25)
+closeButton.Position = UDim2.new(1, -30, 0, 5)
+closeButton.BackgroundColor3 = Color3.fromRGB(180, 50, 50)
+closeButton.BorderSizePixel = 0
+closeButton.Text = "×"
+closeButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+closeButton.TextSize = 18
+closeButton.Font = Enum.Font.SourceSansBold
+closeButton.Parent = titleBar
+
+-- Content Frame (for minimize functionality)
+local contentFrame = Instance.new("Frame")
+contentFrame.Name = "ContentFrame"
+contentFrame.Size = UDim2.new(1, -6, 1, -41)
+contentFrame.Position = UDim2.new(0, 3, 0, 38)
+contentFrame.BackgroundTransparency = 1
+contentFrame.Parent = mainFrame
+
+-- Game Mode Panel
+local modePanel = Instance.new("Frame")
+modePanel.Size = UDim2.new(1, -20, 0, 40)
+modePanel.Position = UDim2.new(0, 10, 0, 10)
+modePanel.BackgroundColor3 = Color3.fromRGB(60, 60, 60)
+modePanel.BorderSizePixel = 0
+modePanel.Parent = contentFrame
+
+local modePanelGradient = Instance.new("UIGradient")
+modePanelGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(70, 70, 70)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(50, 50, 50))
+}
+modePanelGradient.Rotation = 90
+modePanelGradient.Parent = modePanel
+
+-- Game Mode Label
+local modeLabel = Instance.new("TextLabel")
+modeLabel.Name = "ModeLabel"
+modeLabel.Size = UDim2.new(1, -20, 1, 0)
+modeLabel.Position = UDim2.new(0, 10, 0, 0)
+modeLabel.BackgroundTransparency = 1
+modeLabel.Text = "🎮 Mode: Detecting..."
+modeLabel.TextColor3 = Color3.fromRGB(220, 220, 220)
+modeLabel.TextSize = 14
+modeLabel.TextXAlignment = Enum.TextXAlignment.Left
+modeLabel.Font = Enum.Font.SourceSans
+modeLabel.Parent = modePanel
+
+-- Function to create button 3D effect
+local function addButton3DEffect(button)
+    local buttonGradient = Instance.new("UIGradient")
+    buttonGradient.Color = ColorSequence.new{
+        ColorSequenceKeypoint.new(0, Color3.fromRGB(80, 80, 80)),
+        ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 60, 60))
+    }
+    buttonGradient.Rotation = 90
+    buttonGradient.Parent = button
+
+    -- Enhanced Button 3D Effects
+    local buttonOuterTop = Instance.new("Frame")
+    buttonOuterTop.Size = UDim2.new(1, 0, 0, 2)
+    buttonOuterTop.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
+    buttonOuterTop.BorderSizePixel = 0
+    buttonOuterTop.Parent = button
+
+    local buttonInnerTop = Instance.new("Frame")
+    buttonInnerTop.Size = UDim2.new(1, 0, 0, 1)
+    buttonInnerTop.Position = UDim2.new(0, 0, 0, 2)
+    buttonInnerTop.BackgroundColor3 = Color3.fromRGB(160, 160, 160)
+    buttonInnerTop.BorderSizePixel = 0
+    buttonInnerTop.Parent = button
+
+    local buttonOuterLeft = Instance.new("Frame")
+    buttonOuterLeft.Size = UDim2.new(0, 2, 1, 0)
+    buttonOuterLeft.BackgroundColor3 = Color3.fromRGB(200, 200, 200)
+    buttonOuterLeft.BorderSizePixel = 0
+    buttonOuterLeft.Parent = button
+
+    local buttonInnerLeft = Instance.new("Frame")
+    buttonInnerLeft.Size = UDim2.new(0, 1, 1, 0)
+    buttonInnerLeft.Position = UDim2.new(0, 2, 0, 0)
+    buttonInnerLeft.BackgroundColor3 = Color3.fromRGB(160, 160, 160)
+    buttonInnerLeft.BorderSizePixel = 0
+    buttonInnerLeft.Parent = button
+
+    local buttonOuterBottom = Instance.new("Frame")
+    buttonOuterBottom.Size = UDim2.new(1, 0, 0, 2)
+    buttonOuterBottom.Position = UDim2.new(0, 0, 1, -2)
+    buttonOuterBottom.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    buttonOuterBottom.BorderSizePixel = 0
+    buttonOuterBottom.Parent = button
+
+    local buttonInnerBottom = Instance.new("Frame")
+    buttonInnerBottom.Size = UDim2.new(1, 0, 0, 1)
+    buttonInnerBottom.Position = UDim2.new(0, 0, 1, -4)
+    buttonInnerBottom.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    buttonInnerBottom.BorderSizePixel = 0
+    buttonInnerBottom.Parent = button
+
+    local buttonOuterRight = Instance.new("Frame")
+    buttonOuterRight.Size = UDim2.new(0, 2, 1, 0)
+    buttonOuterRight.Position = UDim2.new(1, -2, 0, 0)
+    buttonOuterRight.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+    buttonOuterRight.BorderSizePixel = 0
+    buttonOuterRight.Parent = button
+
+    local buttonInnerRight = Instance.new("Frame")
+    buttonInnerRight.Size = UDim2.new(0, 1, 1, 0)
+    buttonInnerRight.Position = UDim2.new(1, -4, 0, 0)
+    buttonInnerRight.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    buttonInnerRight.BorderSizePixel = 0
+    buttonInnerRight.Parent = button
+end
+
+-- Head ESP Button
+local headESPButton = Instance.new("TextButton")
+headESPButton.Name = "HeadESPButton"
+headESPButton.Size = UDim2.new(0, 150, 0, 45)
+headESPButton.Position = UDim2.new(0, 15, 0, 65)
+headESPButton.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+headESPButton.BorderSizePixel = 0
+headESPButton.Text = "🎯 HEAD ESP"
+headESPButton.TextColor3 = Color3.fromRGB(200, 200, 200)
+headESPButton.TextSize = 14
+headESPButton.TextStrokeTransparency = 0
+headESPButton.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+headESPButton.Font = Enum.Font.SourceSansBold
+headESPButton.Parent = contentFrame
+
+addButton3DEffect(headESPButton)
+
+-- Body ESP Button
+local bodyESPButton = Instance.new("TextButton")
+bodyESPButton.Name = "BodyESPButton"
+bodyESPButton.Size = UDim2.new(0, 150, 0, 45)
+bodyESPButton.Position = UDim2.new(0, 175, 0, 65)
+bodyESPButton.BackgroundColor3 = Color3.fromRGB(70, 70, 70)
+bodyESPButton.BorderSizePixel = 0
+bodyESPButton.Text = "👤 BODY ESP"
+bodyESPButton.TextColor3 = Color3.fromRGB(200, 200, 200)
+bodyESPButton.TextSize = 14
+bodyESPButton.TextStrokeTransparency = 0
+bodyESPButton.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+bodyESPButton.Font = Enum.Font.SourceSansBold
+bodyESPButton.Parent = contentFrame
+
+addButton3DEffect(bodyESPButton)
+
+-- Status Panel
+local statusPanel = Instance.new("Frame")
+statusPanel.Size = UDim2.new(1, -20, 0, 70)
+statusPanel.Position = UDim2.new(0, 10, 0, 125)
+statusPanel.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+statusPanel.BorderSizePixel = 0
+statusPanel.Parent = contentFrame
+
+local statusPanelGradient = Instance.new("UIGradient")
+statusPanelGradient.Color = ColorSequence.new{
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(45, 45, 45)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(25, 25, 25))
+}
+statusPanelGradient.Rotation = 90
+statusPanelGradient.Parent = statusPanel
+
+-- Status Label
+local statusLabel = Instance.new("TextLabel")
+statusLabel.Name = "StatusLabel"
+statusLabel.Size = UDim2.new(1, -20, 1, 0)
+statusLabel.Position = UDim2.new(0, 10, 0, 0)
+statusLabel.BackgroundTransparency = 1
+statusLabel.Text = "💡 ESP Mode: OFF\n🎯 Click HEAD ESP or BODY ESP to start\n📍 Switch between modes anytime"
+statusLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+statusLabel.TextSize = 12
+statusLabel.TextWrapped = true
+statusLabel.TextXAlignment = Enum.TextXAlignment.Left
+statusLabel.TextYAlignment = Enum.TextYAlignment.Center
+statusLabel.Font = Enum.Font.SourceSans
+statusLabel.Parent = statusPanel
+
+-- Functions
+local function detectGameMode()
+    local teams = game:GetService("Teams")
+    local teamChildren = teams:GetChildren()
+    
+    -- Filter out non-team objects and check for actual teams
+    local actualTeams = {}
+    for _, child in pairs(teamChildren) do
+        if child:IsA("Team") then
+            table.insert(actualTeams, child)
+        end
+    end
+    
+    if #actualTeams >= 2 then
+        gameMode = "Teams"
+        print("Detected Teams mode with " .. #actualTeams .. " teams")
+        return "Teams"
+    else
+        gameMode = "FFA"
+        print("Detected FFA mode")
+        return "FFA"
+    end
+end
+
+local function isEnemy(player)
+    if not player or player == localPlayer then
+        return false
+    end
+    
+    if gameMode == "FFA" then
+        return true -- Everyone except self is enemy in FFA
+    elseif gameMode == "Teams" then
+        -- Check if both players have teams
+        if localPlayer.Team and player.Team then
+            return localPlayer.Team ~= player.Team
+        else
+            -- If either player has no team, consider them enemy
+            return true
+        end
+    end
+    return false
+end
+
+local function createHeadESP(player)
+    if not player.Character then
+        return
+    end
+    
+    local head = player.Character:FindFirstChild("Head")
+    if not head then
+        return
+    end
+    
+    -- Create highlight effect directly on the head
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "EnemyHeadHighlight"
+    highlight.Adornee = head
+    highlight.FillColor = Color3.fromRGB(255, 60, 60)
+    highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+    highlight.FillTransparency = 0.2
+    highlight.OutlineTransparency = 0
+    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    highlight.Parent = head
+    
+    -- Create a subtle pulsing effect
+    local pulseInfo = TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+    local pulseTween = TweenService:Create(highlight, pulseInfo, {FillTransparency = 0.5})
+    pulseTween:Play()
+    
+    markers[player] = {highlight, pulseTween, "HEAD"}
+end
+
+local function createBodyESP(player)
+    if not player.Character then
+        return
+    end
+    
+    -- Create highlight effect on the entire character
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "EnemyBodyHighlight"
+    highlight.Adornee = player.Character
+    highlight.FillColor = Color3.fromRGB(60, 255, 60)
+    highlight.OutlineColor = Color3.fromRGB(255, 255, 255)
+    highlight.FillTransparency = 0.3
+    highlight.OutlineTransparency = 0
+    highlight.DepthMode = Enum.HighlightDepthMode.AlwaysOnTop
+    highlight.Parent = player.Character
+    
+    -- Create a subtle pulsing effect
+    local pulseInfo = TweenInfo.new(1.5, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, -1, true)
+    local pulseTween = TweenService:Create(highlight, pulseInfo, {FillTransparency = 0.6})
+    pulseTween:Play()
+    
+    markers[player] = {highlight, pulseTween, "BODY"}
+end
+
+local function removeMarker(player)
+    if markers[player] then
+        -- Stop tween
+        if markers[player][2] then
+            markers[player][2]:Cancel()
+        end
+        
+        -- Destroy the highlight
+        if markers[player][1] and markers[player][1].Parent then
+            markers[player][1]:Destroy()
+        end
+        markers[player] = nil
+    end
+end
+
+local function clearAllMarkers()
+    for player, markerData in pairs(markers) do
+        if markerData[2] then
+            markerData[2]:Cancel() -- Stop pulse tween
+        end
+        if markerData[1] and markerData[1].Parent then
+            markerData[1]:Destroy()
+        end
+    end
+    markers = {}
+end
+
+local function updateMarkers()
+    if espMode == "OFF" then return end
+    
+    for _, player in pairs(Players:GetPlayers()) do
+        if isEnemy(player) and player.Character then
+            -- Only create marker if it doesn't exist or is wrong type
+            if not markers[player] or markers[player][3] ~= espMode then
+                removeMarker(player) -- Remove old marker first
+                if espMode == "HEAD" and player.Character:FindFirstChild("Head") then
+                    createHeadESP(player)
+                elseif espMode == "BODY" then
+                    createBodyESP(player)
+                end
+            end
+        else
+            -- Remove marker if player is no longer enemy or doesn't have character
+            if markers[player] then
+                removeMarker(player)
+            end
+        end
+    end
+end
+
+local function setESPMode(mode)
+    -- Clear all existing markers first
+    clearAllMarkers()
+    
+    -- Update mode
+    espMode = mode
+    
+    -- Update button colors
+    if mode == "HEAD" then
+        headESPButton.TextColor3 = Color3.fromRGB(100, 255, 100)
+        bodyESPButton.TextColor3 = Color3.fromRGB(200, 200, 200)
+        statusLabel.Text = "✅ ESP Mode: HEAD\n🎯 Enemy heads highlighted in red\n📍 Click BODY ESP to switch"
+    elseif mode == "BODY" then
+        headESPButton.TextColor3 = Color3.fromRGB(200, 200, 200)
+        bodyESPButton.TextColor3 = Color3.fromRGB(100, 255, 100)
+        statusLabel.Text = "✅ ESP Mode: BODY\n👤 Enemy bodies highlighted in green\n📍 Click HEAD ESP to switch"
+    else
+        headESPButton.TextColor3 = Color3.fromRGB(200, 200, 200)
+        bodyESPButton.TextColor3 = Color3.fromRGB(200, 200, 200)
+        statusLabel.Text = "💡 ESP Mode: OFF\n🎯 Click HEAD ESP or BODY ESP to start\n📍 Switch between modes anytime"
+    end
+    
+    -- Start/stop the update loop
+    if mode ~= "OFF" then
+        if not connection then
+            connection = RunService.Heartbeat:Connect(updateMarkers)
+        end
+        updateMarkers()
+    else
+        if connection then
+            connection:Disconnect()
+            connection = nil
+        end
+    end
+end
+
+-- Minimize/Maximize function
+local function toggleMinimize()
+    isMinimized = not isMinimized
+    
+    local tweenInfo = TweenInfo.new(0.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+    
+    if isMinimized then
+        minimizeButton.Text = "□"
+        contentFrame.Visible = false
+        local sizeTween = TweenService:Create(mainFrame, tweenInfo, {Size = UDim2.new(0, 340, 0, 41)})
+        sizeTween:Play()
+    else
+        minimizeButton.Text = "─"
+        local sizeTween = TweenService:Create(mainFrame, tweenInfo, {Size = UDim2.new(0, 340, 0, 250)})
+        sizeTween:Play()
+        sizeTween.Completed:Connect(function()
+            contentFrame.Visible = true
+        end)
+    end
+end
+
+-- Button Events
+headESPButton.MouseButton1Click:Connect(function()
+    if espMode == "HEAD" then
+        setESPMode("OFF") -- Turn off if already on
+    else
+        setESPMode("HEAD") -- Switch to head mode
+    end
+end)
+
+bodyESPButton.MouseButton1Click:Connect(function()
+    if espMode == "BODY" then
+        setESPMode("OFF") -- Turn off if already on
+    else
+        setESPMode("BODY") -- Switch to body mode
+    end
+end)
+
+minimizeButton.MouseButton1Click:Connect(function()
+    toggleMinimize()
+end)
+
+closeButton.MouseButton1Click:Connect(function()
+    -- Fade out animation
+    local fadeInfo = TweenInfo.new(0.3, Enum.EasingStyle.Quad)
+    local fadeTween = TweenService:Create(mainFrame, fadeInfo, {
+        BackgroundTransparency = 1,
+        Size = UDim2.new(0, 0, 0, 0)
+    })
+    fadeTween:Play()
+    fadeTween.Completed:Connect(function()
+        setESPMode("OFF") -- Clean up
+        screenGui:Destroy()
+    end)
+end)
+
+-- Hover effects
+local function addHoverEffect(button, normalColor, hoverColor)
+    button.MouseEnter:Connect(function()
+        local hoverTween = TweenService:Create(button, TweenInfo.new(0.2), {
+            BackgroundColor3 = hoverColor
+        })
+        hoverTween:Play()
+    end)
+
+    button.MouseLeave:Connect(function()
+        local hoverTween = TweenService:Create(button, TweenInfo.new(0.2), {
+            BackgroundColor3 = normalColor
+        })
+        hoverTween:Play()
+    end)
+end
+
+addHoverEffect(headESPButton, Color3.fromRGB(70, 70, 70), Color3.fromRGB(80, 80, 80))
+addHoverEffect(bodyESPButton, Color3.fromRGB(70, 70, 70), Color3.fromRGB(80, 80, 80))
+addHoverEffect(minimizeButton, Color3.fromRGB(100, 100, 100), Color3.fromRGB(120, 120, 120))
+
+-- Initialize with enhanced detection
+local detectedMode = detectGameMode()
+modeLabel.Text = "🎮 Mode: " .. detectedMode
+
+-- Handle player events
+Players.PlayerAdded:Connect(function(player)
+    if espMode ~= "OFF" then
+        wait(2) -- Wait a bit for character to load
+        updateMarkers()
+    end
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+    removeMarker(player)
+end)
+
+-- Handle character respawning for all players
+local function onCharacterAdded(player)
+    return function(character)
+        removeMarker(player) -- Remove old marker
+        if espMode ~= "OFF" then
+            wait(1) -- Wait for character to fully load
+            updateMarkers() -- Create new marker
+        end
+    end
+end
+
+local function onCharacterRemoving(player)
+    return function(character)
+        removeMarker(player)
+    end
+end
+
+-- Set up character events for existing players
+for _, player in pairs(Players:GetPlayers()) do
+    if player ~= localPlayer then
+        player.CharacterAdded:Connect(onCharacterAdded(player))
+        player.CharacterRemoving:Connect(onCharacterRemoving(player))
+    end
+end
+
+-- Set up character events for new players
+Players.PlayerAdded:Connect(function(player)
+    if player ~= localPlayer then
+        player.CharacterAdded:Connect(onCharacterAdded(player))
+        player.CharacterRemoving:Connect(onCharacterRemoving(player))
+    end
+end)
+
+-- Optimized periodic game mode detection (less frequent)
+spawn(function()
+    while screenGui.Parent do
+        wait(5) -- Check every 5 seconds instead of 3
+        local newMode = detectGameMode()
+        if newMode ~= gameMode then
+            gameMode = newMode
+            modeLabel.Text = "🎮 Mode: " .. gameMode .. " (Updated)"
+            if espMode ~= "OFF" then
+                clearAllMarkers()
+                wait(1) -- Longer wait
+                if espMode ~= "OFF" then -- Check again
+                    updateMarkers()
+                end
+            end
+            -- Reset mode label after 4 seconds
+            wait(4)
+            if screenGui.Parent then
+                modeLabel.Text = "🎮 Mode: " .. gameMode
+            end
+        end
+    end
+end)
+
+-- Startup animation
+local startupInfo = TweenInfo.new(0.5, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+mainFrame.Size = UDim2.new(0, 0, 0, 0)
+mainFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
+local startupTween = TweenService:Create(mainFrame, startupInfo, {
+    Size = UDim2.new(0, 340, 0, 250),
+    Position = UDim2.new(0, 50, 0, 50)
+})
+startupTween:Play()
+
+print("Enhanced Enemy Marker GUI v2.2 loaded successfully!")
+print("Features:")
+print("- Head ESP: Red highlight on enemy heads")
+print("- Body ESP: Green highlight on enemy bodies") 
+print("- Switch Mode: Click buttons to switch between HEAD/BODY/OFF")
+print("- Game Mode Detection: Auto-detects FFA vs Teams")
+print("- Respawn Detection: Handles player respawns")
+print("- Minimize Function: Click - to minimize GUI")
+print("- Draggable GUI: Drag from title bar to move")
